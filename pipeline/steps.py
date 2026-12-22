@@ -222,7 +222,7 @@ def generate_report(df_r: pd.DataFrame, metrics: dict, model_name: str) -> str:
 # STEP 0 — LOAD DATA
 # ============================================================
 
-def step_load(uploaded) -> None:
+def step_load() -> None:
     section("Step 1 · Load Your Dataset")
     explain(
         "What is this step?",
@@ -233,9 +233,16 @@ def step_load(uploaded) -> None:
         kind="learn",
     )
 
+    uploaded = st.file_uploader(
+        "Upload CSV",
+        type=["csv"],
+        help="Max 50 MB. Numeric and text columns are supported.",
+        key=f"uploaded_csv_{st.session_state.uploader_nonce}",
+    )
+
     # ── No file uploaded ──
     if not uploaded and st.session_state.df_raw is None:
-        st.info("Upload a CSV file in the sidebar to get started, or try a sample dataset below.")
+        st.info("Upload a CSV file above to get started, or try a sample dataset below.")
 
         section("Or load a sample dataset")
         samples = {
@@ -257,7 +264,7 @@ def step_load(uploaded) -> None:
                             st.error(f"Could not load sample: {_safe_html(e)}")
         st.stop()
 
-    # ── File uploaded (sidebar) ──
+    # ── File uploaded ──
     if uploaded:
         try:
             with st.spinner("Loading and detecting column types…"):
@@ -265,7 +272,10 @@ def step_load(uploaded) -> None:
         except ValueError as e:
             st.error(str(e))
             st.stop()
+        first_load = st.session_state.df_raw is None
         _set_new_data(df)
+        if first_load:
+            st.rerun()  # so the sidebar, drawn earlier, shows the data as loaded
 
     df = st.session_state.df_raw
 

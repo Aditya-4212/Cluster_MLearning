@@ -1,3 +1,7 @@
 [server]
 maxUploadSize = 50
 headless = true
+
+
+[theme]
+base = "light"

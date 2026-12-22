@@ -10,7 +10,7 @@ import streamlit as st
 
 from config.settings import SESSION_DEFAULTS, ALL_WIDGET_KEYS
 from config.theme import inject_css
-from components.ui import hero, pipeline_stepper, STEP_NAMES, WIDGET_RESET_FLAG
+from components.ui import hero, pipeline_stepper, ml_pipeline, STEP_NAMES, WIDGET_RESET_FLAG
 from pipeline.steps import (
     step_load,
     step_eda,
@@ -27,7 +27,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-inject_css()
+inject_css(st.session_state.get("dark_mode", False))
 
 # ── Session state ───────────────────────────────────────────
 for k, v in SESSION_DEFAULTS.items():
@@ -42,6 +42,8 @@ if st.session_state.pop(WIDGET_RESET_FLAG, False):
 
 # ── Sidebar ─────────────────────────────────────────────────
 with st.sidebar:
+    st.toggle("Dark mode", key="dark_mode")
+
     st.markdown("### Steps")
 
     for i, name in enumerate(STEP_NAMES):
@@ -57,12 +59,7 @@ with st.sidebar:
 
     st.markdown("---")
 
-    uploaded_file = st.file_uploader(
-        "Upload CSV",
-        type=["csv"],
-        help="Max 50 MB. Numeric and text columns are supported.",
-        key=f"uploaded_csv_{st.session_state.uploader_nonce}",
-    )
+    ml_pipeline()
 
     st.markdown("---")
     st.markdown("**Status**")
@@ -84,7 +81,7 @@ pipeline_stepper()
 
 # ── Router ───────────────────────────────────────────────────
 _STEP_FUNCTIONS = {
-    0: lambda: step_load(uploaded_file),
+    0: step_load,
     1: step_eda,
     2: step_clean,
     3: step_features,

@@ -177,3 +177,39 @@ def nav_buttons(
                 st.rerun()
             clicked = True
     return clicked
+
+
+# ── Sidebar pipeline diagram ─────────────────────────────────
+
+# (label, session key that shows the stage is finished, step it belongs to)
+ML_PIPELINE = [
+    ("Data collection",     "df_raw",             0),
+    ("Data exploration",    "eda_done",           1),
+    ("Data cleaning",       "preprocessing_done", 2),
+    ("Feature engineering", "engineering_done",   3),
+    ("Model training",      "clustering_done",    4),
+    ("Model evaluation",    "clustering_done",    5),
+]
+
+
+def ml_pipeline() -> None:
+    """Connected list of stages: green = done, blue = current, grey = to do."""
+    current = st.session_state.get("step", 0)
+    rows = []
+    for i, (label, key, step) in enumerate(ML_PIPELINE):
+        value = st.session_state.get(key)
+        done = value is not None if key == "df_raw" else bool(value)
+        here = step == current
+        colour = "#2563eb" if here else "#059669" if done else "#94a3b8"
+        mark = "✓" if done and not here else str(i + 1)
+        weight = 700 if here else 400
+        rows.append(
+            f'<div class="ml-row" style="display:flex;align-items:center;gap:10px">'
+            f'<div class="ml-dot{" ml-here" if here else ""}" style="width:26px;height:26px;border-radius:50%;background:{colour};'
+            f'color:#ffffff;font-size:13px;display:flex;align-items:center;'
+            f'justify-content:center">{mark}</div>'
+            f'<div style="font-size:0.9rem;font-weight:{weight}">{label}</div></div>'
+        )
+    line = '<div class="ml-line" style="width:2px;height:12px;background:#94a3b8;margin:2px 0 2px 12px"></div>'
+    st.markdown("**ML Pipeline**")
+    st.markdown(f'<div style="margin-bottom:0.5rem">{line.join(rows)}</div>', unsafe_allow_html=True)
