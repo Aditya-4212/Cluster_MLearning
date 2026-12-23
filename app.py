@@ -10,7 +10,7 @@ import streamlit as st
 
 from config.settings import SESSION_DEFAULTS, ALL_WIDGET_KEYS
 from config.theme import inject_css
-from components.ui import hero, pipeline_stepper, ml_pipeline, STEP_NAMES, WIDGET_RESET_FLAG
+from components.ui import hero, pipeline_stepper, STEP_NAMES, WIDGET_RESET_FLAG
 from pipeline.steps import (
     step_load,
     step_eda,
@@ -57,23 +57,6 @@ with st.sidebar:
             st.session_state.step = i
             st.rerun()
 
-    st.markdown("---")
-
-    ml_pipeline()
-
-    st.markdown("---")
-    st.markdown("**Status**")
-    status_items = [
-        ("df_raw",             "Data loaded"),
-        ("eda_done",           "EDA done"),
-        ("preprocessing_done", "Cleaned"),
-        ("engineering_done",   "Features locked"),
-        ("clustering_done",    "Model trained"),
-    ]
-    for key, label in status_items:
-        val = st.session_state.get(key)
-        done = val is not None if key == "df_raw" else bool(val)
-        st.caption(("✓ " if done else "· ") + label)
 
 # ── Header ───────────────────────────────────────────────────
 hero()

@@ -251,7 +251,7 @@ def test_report_shows_the_scaler_used_for_clustering():
 # ── 11. Agglomerative limit and AutoML skipping ─────────────
 
 def test_agglomerative_refused_above_the_row_limit(monkeypatch):
-    monkeypatch.setattr(steps, "AGGLOMERATIVE_MAX_ROWS", 20)
+    monkeypatch.setattr("pipeline.clustering.AGGLOMERATIVE_MAX_ROWS", 20)
     at = go(4, df_clean=ds(60), preprocessing_done=True)
     [s for s in at.selectbox if s.label == "Algorithm"][0].set_value("Agglomerative").run()
     btn(at, "train_manual").click().run()
@@ -260,7 +260,7 @@ def test_agglomerative_refused_above_the_row_limit(monkeypatch):
 
 
 def test_automl_skips_agglomerative_above_the_row_limit(monkeypatch):
-    monkeypatch.setattr(steps, "AGGLOMERATIVE_MAX_ROWS", 20)
+    monkeypatch.setattr("pipeline.clustering.AGGLOMERATIVE_MAX_ROWS", 20)
     at = go(4, df_clean=ds(60), preprocessing_done=True)
     btn(at, "run_automl").click().run()
     assert not at.exception
@@ -280,14 +280,14 @@ def _results_state(df, reduction="PCA"):
 
 
 def test_tsne_falls_back_to_pca_above_the_limit(monkeypatch):
-    monkeypatch.setattr(steps, "TSNE_MAX_ROWS", 10)
+    monkeypatch.setattr("pipeline.results.TSNE_MAX_ROWS", 10)
     at = go(5, **_results_state(ds(60), reduction="t-SNE"))
     assert not at.exception
     assert any("uses PCA instead" in i.value for i in at.info)
 
 
 def test_sweeps_use_a_sample_above_the_limit(monkeypatch):
-    monkeypatch.setattr(steps, "SWEEP_MAX_ROWS", 20)
+    monkeypatch.setattr("pipeline.results.SWEEP_MAX_ROWS", 20)
     at = go(5, **_results_state(ds(60)))
     assert not at.exception
     assert any("random sample of 20" in c.value for c in at.caption)
