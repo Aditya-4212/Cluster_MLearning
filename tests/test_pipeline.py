@@ -29,14 +29,14 @@ def test_unknown_algorithm_is_rejected():
 
 
 def test_search_scores_keep_a_real_zero(monkeypatch):
-    monkeypatch.setattr(steps, "safe_silhouette", lambda X, l: 0.0)
-    monkeypatch.setattr(steps, "safe_davies_bouldin", lambda X, l: 0.0)
+    monkeypatch.setattr("pipeline.common.safe_silhouette", lambda X, l: 0.0)
+    monkeypatch.setattr("pipeline.common.safe_davies_bouldin", lambda X, l: 0.0)
     assert _search_scores([[0.0]], [0]) == (0.0, 0.0)
 
 
 def test_search_scores_use_sentinels_only_when_missing(monkeypatch):
-    monkeypatch.setattr(steps, "safe_silhouette", lambda X, l: None)
-    monkeypatch.setattr(steps, "safe_davies_bouldin", lambda X, l: None)
+    monkeypatch.setattr("pipeline.common.safe_silhouette", lambda X, l: None)
+    monkeypatch.setattr("pipeline.common.safe_davies_bouldin", lambda X, l: None)
     assert _search_scores([[0.0]], [0]) == (-1, 999)
 
 

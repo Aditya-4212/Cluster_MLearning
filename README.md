@@ -22,6 +22,16 @@ A step-by-step Streamlit app for unsupervised clustering. Upload a CSV, explore 
 
 AutoML tries KMeans (K = 2 to your chosen maximum), Agglomerative (K = 2 to 5 with three linkages), and DBSCAN (five epsilon values), and keeps the best silhouette score.
 
+## Suggested reading order
+
+1. `config/settings.py`: the limits and names the app uses
+2. `utils/data.py` and `utils/metrics.py`: loading, cleaning, scaling and scoring
+3. `pipeline/common.py`: the helpers every step uses
+4. `pipeline/load_data.py`, then `eda.py`, `cleaning.py`, `features.py`: the first steps in order
+5. `pipeline/clustering.py`: how models are built, trained and compared in AutoML
+6. `pipeline/results.py` and `report.py`: outputs and downloads
+7. `app.py`: how the steps are wired into the sidebar and the router
+
 ## Project layout
 
 ```
@@ -29,7 +39,16 @@ app.py                 entry point: page setup, sidebar, step router
 config/settings.py     colours, chart theme, step names, algorithm notes, session defaults
 config/theme.py        minimal CSS
 components/ui.py       shared UI helpers (sections, explanations, metrics, recovery)
-pipeline/steps.py      one function per step, plus model building and AutoML
+pipeline/steps.py      entry point: re-exports the step functions (app.py imports from here)
+pipeline/common.py     shared helpers: guards, session resets, scoring
+pipeline/report.py     builds the Markdown analysis report
+pipeline/load_data.py  Step 0 - Load Data
+pipeline/eda.py        Step 1 - EDA
+pipeline/cleaning.py   Step 2 - Cleaning
+pipeline/features.py   Step 3 - Feature engineering
+pipeline/clustering.py Step 4 - Clustering, model building and AutoML
+pipeline/results.py    Step 5 - Results
+pipeline/learn.py      Step 6 - Learn (notes and glossary)
 utils/data.py          loading, imputation, outliers, scaling, encoding, feature helpers
 utils/metrics.py       silhouette, Davies-Bouldin, Calinski-Harabasz
 utils/charts.py        Plotly figure builders
