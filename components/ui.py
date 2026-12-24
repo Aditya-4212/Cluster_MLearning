@@ -7,7 +7,7 @@ import html as _html
 from copy import deepcopy
 
 import streamlit as st
-from config.settings import PIPELINE_STEPS, SESSION_DEFAULTS, STEP_RESET_KEYS
+from config.settings import SESSION_DEFAULTS, STEP_RESET_KEYS
 
 STEP_NAMES = [
     "Load Data", "EDA", "Cleaning", "Feature Engineering",
@@ -24,14 +24,21 @@ WIDGET_RESET_FLAG = "reset_widgets_pending"
 
 def hero(title: str = "ML Clustering Studio",
          subtitle: str = "Unsupervised clustering, step by step") -> None:
-    st.title(title)
-    st.caption(subtitle)
+    """Gradient title and subtitle, as in the ML Cluster APP frontend."""
+    st.markdown(
+        f'<div class="hero">'
+        f'<div class="hero-title">{_html.escape(title)}</div>'
+        f'<div class="hero-sub">{_html.escape(subtitle)}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def pipeline_stepper() -> None:
     """One line showing where the user is in the workflow."""
-    current = min(max(st.session_state.get("step", 0), 0), len(PIPELINE_STEPS) - 1)
-    st.caption(f"Step {current + 1} of {len(PIPELINE_STEPS)}: {PIPELINE_STEPS[current]}")
+    # Uses the same names as the sidebar, so the two never disagree.
+    current = min(max(st.session_state.get("step", 0), 0), len(STEP_NAMES) - 1)
+    st.caption(f"Step {current + 1} of {len(STEP_NAMES)}: {STEP_NAMES[current]}")
 
 
 # ── Section heading ──────────────────────────────────────────
@@ -74,8 +81,20 @@ def progress_tracker() -> None:
         ("clustering_done",    "Model trained"),
     ]
     done = [label for key, label in flags if st.session_state.get(key)]
-    labels = ", ".join(done) if done else "Not started"
-    st.markdown(f"**Progress: {len(done)} of {len(flags)}** — {labels}")
+    total = len(flags)
+    count = len(done)
+    bar_pct = int(count / total * 100)
+    labels_str = " · ".join(done) if done else "Not started"
+    st.markdown(
+        f'<div class="insight">'
+        f'<strong>Pipeline Progress: {count}/{total}</strong><br>'
+        f'<div style="background:var(--border);border-radius:4px;height:4px;margin:0.5rem 0;">'
+        f'<div style="background:var(--cyan);height:4px;border-radius:4px;width:{bar_pct}%;"></div>'
+        f'</div>'
+        f'<span style="font-size:0.8rem;">{_html.escape(labels_str)}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
 
 # ── Recovery ─────────────────────────────────────────────────
