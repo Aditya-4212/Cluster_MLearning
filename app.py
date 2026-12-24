@@ -23,11 +23,12 @@ from pipeline.steps import (
 
 st.set_page_config(
     page_title="ML Clustering Studio",
+    page_icon="🕸️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-inject_css(st.session_state.get("dark_mode", False))
+inject_css(st.session_state.get("dark_mode", True))  # dark is the default look
 
 # ── Session state ───────────────────────────────────────────
 for k, v in SESSION_DEFAULTS.items():
@@ -42,14 +43,25 @@ if st.session_state.pop(WIDGET_RESET_FLAG, False):
 
 # ── Sidebar ─────────────────────────────────────────────────
 with st.sidebar:
-    st.toggle("Dark mode", key="dark_mode")
+    st.markdown("## 🕸️ Navigation")
+    st.toggle("Dark mode", key="dark_mode", value=True)
 
-    st.markdown("### Steps")
-
+    # One list of steps: ▸ is the current step, ✓ a finished one.
+    done_flags = {
+        0: st.session_state.get("df_raw") is not None,
+        1: bool(st.session_state.get("eda_done")),
+        2: bool(st.session_state.get("preprocessing_done")),
+        3: bool(st.session_state.get("engineering_done")),
+        4: bool(st.session_state.get("clustering_done")),
+        5: bool(st.session_state.get("clustering_done")),
+        6: False,
+    }
     for i, name in enumerate(STEP_NAMES):
         is_active = i == st.session_state.step
+        is_done = done_flags.get(i, False) and not is_active
+        prefix = "▸" if is_active else ("✓" if is_done else "•")
         if st.button(
-            name,
+            f"{prefix}  {name}",
             key=f"nav_{i}",
             type="primary" if is_active else "secondary",
             use_container_width=True,

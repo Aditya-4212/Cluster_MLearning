@@ -1,124 +1,210 @@
 # ============================================================
 # config/theme.py
-# Minimal CSS: system font, plain boxes, thin accent borders.
+# Look and feel, taken from the ML Cluster APP frontend.
+# Colours live in CSS variables: a dark set (the default) and a light set.
+# The Dark mode toggle in the sidebar switches between them.
 # ============================================================
 
-import base64
-from pathlib import Path
+import streamlit as st
 
-CSS = """
-<style>
-.block-container { padding-top: 2rem; max-width: 1200px; }
+_FONTS = (
+    "@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800"
+    "&family=IBM+Plex+Mono:wght@400;500;600&family=Outfit:wght@300;400;500&display=swap');"
+)
 
+DARK_VARS = {
+    "bg": "#07080f", "bg2": "#0d0e1a", "card": "#111225", "card2": "#181930",
+    "border": "#1e2035", "border2": "#2a2c4a",
+    "cyan": "#22d3ee", "violet": "#a78bfa", "emerald": "#34d399",
+    "amber": "#fbbf24", "rose": "#fb7185",
+    "text": "#e2e4f0", "muted": "#8b90b0", "dim": "#2e3050",
+    "input": "#13294a", "plot": "#f8fafc",
+}
 
+LIGHT_VARS = {
+    "bg": "#f1f5f9", "bg2": "#ffffff", "card": "#ffffff", "card2": "#f8fafc",
+    "border": "#e2e8f0", "border2": "#cbd5e1",
+    "cyan": "#0284c7", "violet": "#7c3aed", "emerald": "#059669",
+    "amber": "#b45309", "rose": "#be123c",
+    "text": "#1f2937", "muted": "#475569", "dim": "#cbd5e1",
+    "input": "#ffffff", "plot": "#f8fafc",
+}
+
+_FIXED = {
+    "font-head": "'Syne', sans-serif",
+    "font-mono": "'IBM Plex Mono', monospace",
+    "font-body": "'Outfit', sans-serif",
+}
+
+# Component rules. They only read the CSS variables above, so they work in both modes.
+_COMPONENTS = """
+html, body, [class*="css"] {
+    font-family: var(--font-body) !important;
+}
+.block-container { padding: 1.5rem 2rem 3rem; max-width: 1400px; }
+
+/* Hero */
+.hero { padding: 1.2rem 0 0.8rem; margin-bottom: 1rem; }
+.hero-title {
+    font-family: var(--font-head); font-size: 2.4rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--violet) 60%, var(--rose) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin: 0; line-height: 1.1;
+}
+.hero-sub { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; font-family: var(--font-mono); }
+
+/* Section headings */
 .sec {
-    font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em;
-    color: #4b5563; border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 0.35rem; margin: 1.6rem 0 1rem;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
+    border-bottom: 1px solid var(--border); padding-bottom: 0.4rem;
+    margin: 1.8rem 0 1.2rem; display: flex; align-items: center; gap: 0.5rem;
+}
+.sec::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); flex-shrink: 0; }
+
+/* Cards and boxes */
+.card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.4rem 1.6rem; margin-bottom: 1.2rem;
+    position: relative; overflow: hidden;
+}
+.card-title {
+    font-family: var(--font-head); font-size: 1rem; font-weight: 700;
+    color: var(--text); margin-bottom: 0.6rem;
+}
+.card-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 0.8rem; }
+
+.insight {
+    background: linear-gradient(135deg, rgba(34,211,238,0.06), rgba(167,139,250,0.06));
+    border: 1px solid rgba(34,211,238,0.22); border-left: 3px solid var(--cyan);
+    border-radius: 8px; padding: 0.9rem 1.1rem; margin: 0.8rem 0;
+    font-size: 0.88rem; color: var(--muted); line-height: 1.7;
+}
+.insight strong { color: var(--cyan); }
+.warn-box {
+    background: rgba(251,191,36,0.07); border: 1px solid rgba(251,191,36,0.25);
+    border-left: 3px solid var(--amber); border-radius: 8px;
+    padding: 0.8rem 1rem; margin: 0.6rem 0; font-size: 0.88rem; color: var(--muted);
+}
+.warn-box strong { color: var(--amber); }
+.success-box {
+    background: rgba(52,211,153,0.07); border: 1px solid rgba(52,211,153,0.25);
+    border-left: 3px solid var(--emerald); border-radius: 8px;
+    padding: 0.8rem 1rem; margin: 0.6rem 0; font-size: 0.88rem; color: var(--muted);
+}
+.success-box strong { color: var(--emerald); }
+.learn-box {
+    background: rgba(167,139,250,0.07); border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 8px; padding: 1rem 1.2rem; margin: 1rem 0;
+}
+.learn-title {
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--violet); margin-bottom: 0.5rem;
+}
+.learn-body { font-size: 0.88rem; color: var(--muted); line-height: 1.8; }
+.learn-body strong { color: var(--text); }
+.recovery-title {
+    font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--rose); margin-bottom: 0.6rem;
 }
 
-.card, .insight, .warn-box, .success-box, .learn-box {
-    border: 1px solid #e5e7eb; border-radius: 6px;
-    padding: 0.85rem 1rem; margin: 0.6rem 0;
-    background: #ffffff; color: #374151; font-size: 0.92rem; line-height: 1.6;
+/* Sidebar: one list of steps */
+[data-testid="stSidebar"] { border-right: 1px solid var(--border) !important; }
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
+    font-family: var(--font-head); font-weight: 700; letter-spacing: 0.01em;
 }
-.insight      { border-left: 3px solid #2563eb; }
-.warn-box     { border-left: 3px solid #d97706; }
-.success-box  { border-left: 3px solid #059669; }
-.learn-box    { border-left: 3px solid #7c3aed; }
+[data-testid="stSidebar"] .stButton > button {
+    justify-content: flex-start; text-align: left; font-family: var(--font-body) !important;
+    text-transform: none !important; letter-spacing: 0 !important; font-size: 0.95rem !important;
+    padding: 0.55rem 0.9rem !important; min-height: 2.5rem;
+}
 
-/* Sidebar pipeline: hover effect, pulse on the current stage, flowing connectors */
-.ml-row { padding: 2px 6px; margin: 0 -6px; border-radius: 8px; cursor: default;
-          transition: transform 0.2s, background 0.2s; }
-.ml-row:hover { transform: translateX(6px); background: rgba(37, 99, 235, 0.14); }
-.ml-dot { flex: none; transition: transform 0.2s, box-shadow 0.2s; }
-.ml-row:hover .ml-dot { transform: scale(1.18); box-shadow: 0 0 10px rgba(37, 99, 235, 0.7); }
-.ml-here { animation: ml-pulse 1.6s ease-out infinite; }
-@keyframes ml-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65); }
-    100% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+/* Buttons */
+.stButton > button {
+    font-family: var(--font-mono) !important; font-size: 0.75rem !important;
+    letter-spacing: 0.06em !important; text-transform: uppercase !important;
+    border-radius: 8px !important; padding: 0.55rem 1.4rem !important;
+    transition: transform 0.15s, box-shadow 0.15s !important; font-weight: 600 !important;
 }
-.ml-line { position: relative; overflow: hidden; }
-.ml-line::after {
-    content: ""; position: absolute; left: 0; width: 100%; height: 6px;
-    background: #2563eb; animation: ml-flow 1.4s linear infinite;
+.stButton > button[kind="primary"], .stButton > button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, var(--cyan), #0ea5e9) !important;
+    color: #ffffff !important; border: none !important;
 }
-@keyframes ml-flow { from { top: -6px; } to { top: 100%; } }
-@media (prefers-reduced-motion: reduce) {
-    .ml-here, .ml-line::after { animation: none; }
-    .ml-line::after { display: none; }
-    .ml-row, .ml-dot { transition: none; }
+.stButton > button[kind="primary"]:hover, .stButton > button[data-testid="stBaseButton-primary"]:hover {
+    transform: translateY(-1px); box-shadow: 0 6px 22px rgba(34,211,238,0.28) !important;
 }
-</style>
+.stButton > button[kind="secondary"], .stButton > button[data-testid="stBaseButton-secondary"] {
+    background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border2) !important;
+}
+
+/* Tabs */
+.stTabs [data-baseweb="tab-list"] { gap: 0 !important; border-bottom: 1px solid var(--border) !important; }
+.stTabs [data-baseweb="tab"] {
+    font-family: var(--font-mono) !important; font-size: 0.7rem !important;
+    letter-spacing: 0.08em !important; text-transform: uppercase !important; padding: 0.7rem 1.1rem !important;
+}
+.stTabs [aria-selected="true"] { color: var(--cyan) !important; }
+
+/* Metrics, tables, expanders, uploader */
+[data-testid="stMetric"] {
+    background: var(--card2); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 0.8rem 1rem;
+}
+div[data-testid="stMetricValue"] { font-family: var(--font-mono) !important; }
+div[data-testid="stMetricLabel"] {
+    font-family: var(--font-mono) !important; font-size: 0.7rem !important;
+    letter-spacing: 0.1em !important; text-transform: uppercase !important;
+}
+[data-testid="stDataFrame"] { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+[data-testid="stExpander"] { border-radius: 8px !important; }
+[data-testid="stFileUploadDropzone"] {
+    border: 1px dashed var(--border2) !important; border-radius: 10px !important;
+}
+[data-testid="stFileUploadDropzone"]:hover { border-color: var(--cyan) !important; }
+hr { border-color: var(--border) !important; }
+
+/* Plotly charts keep dark lettering, so they sit on a light panel */
+[data-testid="stPlotlyChart"] { background: var(--plot); border-radius: 8px; padding: 6px; }
 """
 
-
-_BG_FILE = Path(__file__).resolve().parent.parent / "assets" / "background.png"
-
-
-def _background_css(dark: bool) -> str:
-    """The background picture, with a white tint (light) or a navy tint (dark) over it."""
-    data = base64.b64encode(_BG_FILE.read_bytes()).decode()
-    tint = "rgba(4, 16, 34, 0.86)" if dark else "rgba(255, 255, 255, 0.35)"
-    side = "rgba(8, 22, 44, 0.96)" if dark else "rgba(240, 249, 255, 0.92)"
-    return f"""
-<style>
-.stApp {{
-    background: linear-gradient({tint}, {tint}),
-                url("data:image/png;base64,{data}") center / cover fixed;
-}}
-[data-testid="stHeader"]  {{ background: transparent; }}
-[data-testid="stSidebar"] {{ background: {side}; }}
-</style>
-"""
-
-
-_DARK_CSS = """
-<style>
-.stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp li,
-.stApp label, .stApp summary, .stApp td, .stApp th,
-[data-testid="stMetricValue"], [data-testid="stMetricLabel"],
-[data-testid="stWidgetLabel"] * { color: #e2e8f0 !important; }
-[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: #94a3b8 !important; }
-.sec { color: #cbd5e1; border-color: #334155; }
-.card, .insight, .warn-box, .success-box, .learn-box {
-    background: #10213c; color: #e2e8f0; border-top-color: #334155;
-    border-right-color: #334155; border-bottom-color: #334155;
-}
-[style*="color: rgb(91, 97, 112)"] { color: #cbd5e1 !important; }
-[style*="color: rgb(180, 83, 9)"]  { color: #fbbf24 !important; }
-[style*="color: rgb(4, 120, 87)"]  { color: #34d399 !important; }
-[style*="color: rgb(190, 18, 60)"] { color: #fb7185 !important; }
-[style*="color: rgb(3, 105, 161)"] { color: #38bdf8 !important; }
-[style*="background: rgb(249, 250, 251)"] { background: #10213c !important; border-color: #334155 !important; }
-[data-testid="stFileUploaderFile"] * { color: #e2e8f0 !important; }
-
-/* Buttons (the primary ones keep their colour) */
-.stApp button[kind="secondary"], .stApp button[data-testid="stBaseButton-secondary"] {
-    background: #13294a; border-color: #334e75; color: #e2e8f0;
-}
-.stApp button[kind="primary"] p { color: #ffffff !important; }
-
-/* Inputs, dropdowns, uploader, expanders */
+# Streamlit's own widgets read the same variables, so they follow the mode too.
+_STREAMLIT_COLOURS = """
+.stApp { background: var(--bg) !important; }
+[data-testid="stHeader"] { background: var(--bg) !important; }
+[data-testid="stSidebar"] { background: var(--bg2) !important; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp li, .stApp label,
+.stApp summary, .stApp td, .stApp th, [data-testid="stMetricValue"],
+[data-testid="stMetricLabel"], [data-testid="stWidgetLabel"] * { color: var(--text) !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: var(--muted) !important; }
 .stApp [data-baseweb="select"] > div, .stApp [data-baseweb="input"],
 .stApp [data-baseweb="base-input"], .stApp input,
 [data-testid="stFileUploaderDropzone"] {
-    background: #13294a !important; color: #e2e8f0 !important; border-color: #334e75 !important;
+    background: var(--input) !important; color: var(--text) !important; border-color: var(--border2) !important;
 }
-[data-testid="stFileUploaderDropzone"] *, [data-baseweb="select"] svg { color: #e2e8f0 !important; fill: #e2e8f0; }
+[data-testid="stFileUploaderDropzone"] *, [data-baseweb="select"] svg { color: var(--text) !important; fill: var(--text); }
 [data-baseweb="popover"] ul, [data-baseweb="popover"] li, [data-baseweb="menu"] {
-    background: #13294a !important; color: #e2e8f0 !important;
+    background: var(--input) !important; color: var(--text) !important;
 }
-[data-testid="stExpander"] details { background: rgba(16, 33, 60, 0.85); border-color: #334155; }
-[data-testid="stTooltipIcon"] svg { stroke: #94a3b8; }
-
-/* Charts keep their dark lettering, so they sit on a light panel */
-[data-testid="stPlotlyChart"] { background: #f8fafc; border-radius: 8px; padding: 6px; }
-</style>
+[data-testid="stExpander"] details { background: var(--card); border-color: var(--border); }
+[data-testid="stExpander"] summary { color: var(--text) !important; }
+.stApp [data-testid="stAlert"] { color: var(--text); }
 """
 
 
-def inject_css(dark: bool = False) -> None:
-    """Call once on every run."""
-    import streamlit as st
-    st.markdown(CSS + _background_css(dark) + (_DARK_CSS if dark else ""), unsafe_allow_html=True)
+def _root_block(mode_vars: dict) -> str:
+    lines = [f"  --{name}: {value};" for name, value in {**mode_vars, **_FIXED}.items()]
+    return ":root {\n" + "\n".join(lines) + "\n}"
+
+
+def build_css(dark: bool = True) -> str:
+    """The full stylesheet for one mode. Pure text, so it can be tested without Streamlit."""
+    vars_ = DARK_VARS if dark else LIGHT_VARS
+    return (
+        "<style>\n" + _FONTS + "\n" + _root_block(vars_) + "\n"
+        + _COMPONENTS + _STREAMLIT_COLOURS + "\n</style>"
+    )
+
+
+def inject_css(dark: bool = True) -> None:
+    """Call once on every run. The dark look is the default."""
+    st.markdown(build_css(dark), unsafe_allow_html=True)
